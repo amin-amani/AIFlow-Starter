@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""AIFlow: inspect a Git checkout or export local context."""
+import argparse
+import subprocess as sp
+from pathlib import Path
+from tempfile import mkdtemp
+from zipfile import ZipFile, ZIP_DEFLATED
+
+root = Path(__file__).resolve().parents[2]
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument('command', choices=['status','context','export','verify'])
+p.add_argument('--full', action='store_true', help='Sensitive: include all Git refs and tracked edits')
+p.add_argument('check', nargs='*', help='verification command after --')
+a = p.parse_args()
+if a.full and a.command != 'export': p.error('--full requires export')
+if a.check and a.command != 'verify': p.error('unexpected arguments')
+
+
+def git(*args):
+    return sp.check_output(['git', *args], cwd=root).decode(errors='replace').rstrip('\n')
+
+
+if Path(git('rev-parse','--show-toplevel')).resolve() != root:
+    p.error('Install at the Git root')
+files = ['AGENTS.md','AIFlow/WORKFLOW.md','AIFlow/HANDOFF.md','AIFlow/TASKS.md',
+         'AIFlow/PROJECT.md','commit_template.txt']
+docs = {}
+for name in files:
+    path = root / name
+    if path.resolve() != path or not path.is_file(): p.error('Missing or linked: '+name)
+    docs[name] = path.read_text(encoding='utf-8')
+if a.command == 'verify':
+    if not a.check: p.error('Supply a trusted command: verify -- <program> [args]')
+    raise SystemExit(sp.run(a.check, cwd=root).returncode)
+head = git('rev-parse','--short','HEAD') if git('rev-parse','--revs-only','HEAD') else 'unborn'
+status = 'Base: '+head+'\n'+git('status','-sb')
+if a.command == 'status':
+    print(status, docs['AIFlow/HANDOFF.md'], sep='\n')
+    raise SystemExit()
+if a.full and head == 'unborn': p.error('Full export needs a commit')
+out = Path(mkdtemp(prefix='aiflow-'))
+if root in out.parents: p.error('Set TMPDIR outside the project')
+doc = out / 'AI_CONTEXT.md'
+doc.write_text('# Repository context\n\n```\n'+status+'\n```\n'+''.join(
+    '\n---\n## '+name+'\n\n'+text+'\n' for name,text in docs.items()), encoding='utf-8')
+if a.command == 'context':
+    print(doc)
+    raise SystemExit()
+archive = out / 'context.zip'
+with ZipFile(archive,'w',ZIP_DEFLATED) as z:
+    z.write(doc,doc.name)
+    for name,text in docs.items(): z.writestr(name,text)
+    if a.full:
+        bundle = out / 'repository.bundle'
+        git('bundle','create',str(bundle),'--all')
+        git('bundle','verify',str(bundle))
+        z.write(bundle,bundle.name)
+        patch = sp.check_output(['git','diff','--no-ext-diff','--no-textconv','--binary','HEAD'],cwd=root)
+        if patch: z.writestr('pending.patch',patch)
+        bundle.unlink()
+print('Review before sharing. No upload performed.')
+print(archive)

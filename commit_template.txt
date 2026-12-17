@@ -1,0 +1,15 @@
+<type>(<scope>): <summary>
+
+Issue: <issue or N/A>
+
+Description:
+<reason>
+
+Changes:
+- <change>
+
+BREAKING CHANGE:
+<impact or None>
+
+Refs:
+<task ID>
