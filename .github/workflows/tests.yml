@@ -1,0 +1,63 @@
+name: AIFlow CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }}
+
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Show environment
+        run: |
+          python --version
+          git --version
+
+      - name: Check Python syntax
+        run: |
+          python -m py_compile install.py
+          python -m py_compile AIFlow/bin/aiflow
+          python -m py_compile AIFlow/bin/delivery.py
+
+      - name: Check AIFlow CLI
+        run: |
+          python AIFlow/bin/aiflow --help
+          python AIFlow/bin/aiflow status
+
+      - name: Check updater syntax
+        shell: bash
+        run: |
+          bash -n AIFlow/bin/update-aiflow.sh
+
+      - name: Run delivery tests
+        run: |
+          python tests/delivery_test.py
