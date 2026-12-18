@@ -14,6 +14,10 @@ flow = root / 'AIFlow'
 if flow.exists() or flow.is_symlink():
     parser.error('AIFlow already exists. Compare manually; no files copied.')
 shutil.copytree(src / 'AIFlow', flow, symlinks=True)
+for name in ('tasks', 'handoff'):
+    target = flow / (name.upper() + '.md')
+    target.unlink()
+    shutil.copyfile(flow / 'templates' / ('initial-' + name + '.md'), target)
 for name in ('AGENTS.md', 'commit_template.txt'):
     try:
         with (root / name).open('xb') as dest:
