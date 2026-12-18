@@ -8,11 +8,18 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parents[2]
 p = argparse.ArgumentParser(description=__doc__)
-p.add_argument('command', choices=['status','context','export','verify'])
+p.add_argument('command', choices=['status','context','export','verify','check-patch','validate'])
 p.add_argument('--full', action='store_true', help='Sensitive: include all Git refs and tracked edits')
 p.add_argument('check', nargs='*', help='verification command after --')
 a = p.parse_args()
 if a.full and a.command != 'export': p.error('--full requires export')
+if a.command in ('check-patch', 'validate'):
+    if len(a.check) != 1: p.error('Supply one patch or ZIP path')
+    import sys
+    sys.dont_write_bytecode = True
+    from delivery import validate
+    validate(root, Path(a.check[0]), a.command == 'validate')
+    raise SystemExit(0)
 if a.check and a.command != 'verify': p.error('unexpected arguments')
 
 
