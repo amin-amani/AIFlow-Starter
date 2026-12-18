@@ -1,5 +1,9 @@
 # AIFlow Starter
 
+[![AIFlow CI](https://github.com/amin-amani/AIFlow-Starter/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/amin-amani/AIFlow-Starter/actions/workflows/tests.yml)
+
+## v0.1.0 overview
+
 Portable project memory for humans and coding agents. No server, API keys, account or model SDK required. The Markdown workflow works without the CLI.
 
 ## Install
@@ -7,6 +11,12 @@ Portable project memory for humans and coding agents. No server, API keys, accou
 For a new repository, use this directory as the root. For an existing repository, run `python3 /path/to/AIFlow-Starter/install.py /path/to/repo`. Copies AIFlow/, AGENTS.md and commit_template.txt only. Existing files are skipped, never merged. If AGENTS.md exists, manually merge the bootstrap with your rules. If AIFlow/ exists, installation stops: compare manually instead of resetting memory. This README and installer stay outside the destination.
 
 Fill in AIFlow/PROJECT.md. Review with `git status --short` and inspect new files before staging. Publish the reviewed files yourself for other agents to see. See [usage](AIFlow/README.md).
+
+## Verify and update
+
+Run `python3 tests/delivery_test.py` in the Starter checkout. CI also checks the CLI and Bash syntax on Linux, Windows and macOS. On Windows use `py` if needed.
+
+In an installed project, `bash AIFlow/bin/update-aiflow.sh` fetches **current main**, not the tagged release. After confirmation it replaces only `aiflow` and `delivery.py` in `AIFlow/bin/`. Review committed customizations first; they can be overwritten. Inspect `git status` and `git diff` afterwards. The updater is experimental.
 
 ## Start a chat
 

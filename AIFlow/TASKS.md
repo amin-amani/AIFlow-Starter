@@ -5,7 +5,41 @@ States: Backlog → In progress → Review → Done. Use Blocked when waiting on
 Append entries from templates/task.md below. Start with T-001.
 
 ## T-001 — Delivery preflight
-- Status: Review
+- Status: Done
 - Scope: CLI, installer, documentation and tests.
 - Acceptance criteria: check Git patches and ZIPs without applying them.
-- Evidence / blockers: tests/delivery_test.py; remote HEAD unavailable.
+- Evidence / blockers: seven delivery tests passed at fb31b87.
+
+## T-002 — Simple GitHub updater
+- Status: Review
+- Scope: refresh the CLI and delivery validator from main.
+- Acceptance criteria: preserve project memory and reject dirty tool files.
+- Evidence / blockers: no-change check passed; real upgrades still need testing.
+
+## T-003 — Cross-platform CI
+- Status: Done
+- Scope: GitHub Actions for push and pull requests targeting main.
+- Acceptance criteria: pass on Ubuntu, Windows and macOS.
+- Evidence / blockers: AIFlow CI run 1 passed on fb31b87.
+
+## T-004 — Environment doctor
+- Status: Backlog
+- Acceptance criteria: report missing dependencies without installing them.
+
+## T-005 — GitNexus integration
+- Status: Backlog
+- Acceptance criteria: optional code analysis without modifying project rules.
+
+## T-006 — Task-aware context
+- Status: Backlog
+- Acceptance criteria: generate context for one selected task.
+
+## T-007 — Graphify integration
+- Status: Backlog
+- Acceptance criteria: optional knowledge queries without requiring Graphify for core commands.
+
+## T-008 — Prepare v0.1.0
+- Status: Review
+- Scope: README, CI badge, task ledger and handoff.
+- Acceptance criteria: verify delivery, then publish the reviewed commit as v0.1.0.
+- Evidence / blockers: confirm CI on the final commit before tagging.
