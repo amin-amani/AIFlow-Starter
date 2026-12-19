@@ -38,6 +38,12 @@ Append entries from templates/task.md below. Start with T-001.
 - Status: Backlog
 - Acceptance criteria: optional knowledge queries without requiring Graphify for core commands.
 
+## T-009 — Configurable delivery task IDs
+- Status: Review
+- Scope: Starter ZIP validator, installed usage guide and offline CI fixtures.
+- Acceptance criteria: preserve T-001 defaults; allow MM-005 via project settings; reject mismatches and malformed settings; check status in the matching section.
+- Evidence / blockers: 24 offline cases and MM-005 replay passed on Linux. Hosted matrix pending.
+
 ## T-008 — Prepare v0.1.0
 - Status: Review
 - Scope: README, CI badge, task ledger and handoff.

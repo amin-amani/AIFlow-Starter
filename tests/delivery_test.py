@@ -40,4 +40,45 @@ with tempfile.TemporaryDirectory() as tmp:
             if extra:
                 archive.writestr('../unexpected', 'bad')
         check('validate', expected)
-    print('7 cases passed')
+    config = root / 'AIFlow/config.json'
+
+    def profile(settings, task, expected, status=b'Review'):
+        if settings is None:
+            config.unlink(missing_ok=True)
+        else:
+            config.write_text(settings, encoding='utf-8')
+        body = patch.replace(b'+## T-001', b'+## ' + task.encode())
+        body = body.replace(b'+- Status: Review', b'+Status: ' + status)
+        with zipfile.ZipFile(path, 'w') as archive:
+            meta = dict(task=task, sha256=hashlib.sha256(body).hexdigest())
+            archive.writestr('manifest.json', json.dumps(meta))
+            archive.writestr('changes.patch', body)
+            archive.writestr('REPORT.md', 'report')
+            archive.writestr('COMMIT_MESSAGE.txt', 'test: profile')
+        check('validate', expected)
+
+    mm = '{"task_prefix":"MM"}'
+    profile(None, 'MM-005', 1)
+    profile(mm, 'MM-005', 0)
+    profile(mm, 'MM-006', 0, b'Blocked')
+    profile(mm, 'MM-006', 1, b'Done')
+    profile(mm, 'T-005', 1)
+    profile(mm, 'MM-05', 1)
+    profile(mm, 'MM-1000', 0)
+    profile('{"task_digits":4}', 'T-001', 1)
+    profile('{"task_digits":4}', 'T-0001', 0)
+    for invalid in ['{', '[]', '{"task_prefix":".*"}', '{"task_digits":true}',
+                    '{"task_digits":0}', '{"prefix":"MM"}', ' ' * 4096 + '{}']:
+        profile(invalid, 'T-001', 1)
+    # Replacing a heading may leave the unchanged status as diff context.
+    ledger = root / 'AIFlow/TASKS.md'
+    with ledger.open('a', encoding='utf-8') as stream:
+        stream.write('\n## T-001\n- Status: Review\n')
+    sp.run(['git', 'add', 'AIFlow/TASKS.md'], cwd=root, check=True)
+    ledger.write_bytes(ledger.read_bytes().replace(b'## T-001', b'## MM-005'))
+    with (root / 'AIFlow/HANDOFF.md').open('a') as stream:
+        stream.write('\nMM-005\n')
+    patch = sp.check_output(['git', 'diff'], cwd=root)
+    sp.run(['git', 'restore', '.'], cwd=root, check=True)
+    profile(mm, 'MM-005', 0)
+    print('7 baseline and 17 profile cases passed')

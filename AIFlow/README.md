@@ -16,6 +16,18 @@ python3 AIFlow/bin/aiflow validate T-001.zip
 
 Both preflight commands check applicability and whitespace without applying changes. Include additions to AIFlow/TASKS.md and AIFlow/HANDOFF.md. Common key and .env filenames fail; CLI, installer, AGENTS.md and .github changes prompt review. These heuristics are not a security boundary or a substitute for inspecting renames, secrets, task context and running tests.
 
+## Project task IDs for ZIP validation
+
+Without configuration, use `T-001` (at least three ASCII digits). To accept IDs such as `MM-005` instead, create `AIFlow/config.json` in the receiving project **before** validation:
+
+```json
+{"task_prefix":"MM", "task_digits":3}
+```
+
+Both keys are optional. Use an uppercase ASCII letter followed by up to 15 uppercase letters or digits. `task_digits` is a minimum width (integer 1–12). Unknown keys are rejected. Use UTF-8 JSON up to 4 KiB. Review and commit the settings separately; do not store secrets. A ZIP cannot supply its own validation settings.
+
+Use the configured ID in both memory files and the manifest. In TASKS.md include `## MM-005 — Title` and `- Status: Review` or `- Status: Blocked` in the same diff hunk (the bullet is optional). A status line can be unchanged context. Add the ID on a new line in each memory file. Adapt project templates and instructions manually. This does not change raw patch checks or install an updater.
+
 Use a standard Git diff with a/ and b/ prefixes. ZIP: exactly changes.patch, nonempty UTF-8 COMMIT_MESSAGE.txt and REPORT.md, and manifest.json with `task` (e.g. T-001), `sha256` (patch hex digest), and optional `base_commit` (full HEAD hash; omission warns). Add the task ID to both memory files and `- Status: Review` or `- Status: Blocked` to the ledger. Limit: 8 MiB input and expanded; stored or deflated. No extraction or execution of package code. Hashes do not authenticate authors.
 
 `context` writes Markdown to a temporary directory. `export` creates a local ZIP with the bootstrap, workflow, project profile, handoff, tasks, commit template and Git status (including filenames). It does not include source by default. `--full` adds a verified Git bundle of all available refs and a tracked diff vs HEAD, not untracked source, submodule repositories or external LFS objects. History may contain deleted secrets. Review every export before sharing; remove temporary files when finished. No upload is automatic.

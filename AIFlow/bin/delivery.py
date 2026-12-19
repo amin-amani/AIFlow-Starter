@@ -16,6 +16,26 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def task_pattern(root):
+    path = root / 'AIFlow' / 'config.json'
+    require(path.resolve() == path and not path.is_symlink(), 'Linked AIFlow config')
+    try:
+        with path.open('rb') as stream:
+            raw = stream.read(4097)
+    except FileNotFoundError:
+        return r'T-[0-9]{3,}'
+    require(len(raw) <= 4096, 'AIFlow config exceeds 4 KiB')
+    config = json.loads(raw.decode('utf-8-sig'))
+    require(isinstance(config, dict) and set(config) <= {'task_prefix', 'task_digits'},
+            'Expected task_prefix and/or task_digits in AIFlow/config.json')
+    prefix = config.get('task_prefix', 'T')
+    digits = config.get('task_digits', 3)
+    require(isinstance(prefix, str) and re.fullmatch('[A-Z][A-Z0-9]{0,15}', prefix),
+            'Invalid task_prefix')
+    require(type(digits) is int and 1 <= digits <= 12, 'Invalid task_digits')
+    return rf'{prefix}-[0-9]{{{digits},}}'
+
+
 def package(path, root):
     with zipfile.ZipFile(path) as archive:
         entries = archive.infolist()
@@ -30,7 +50,8 @@ def package(path, root):
     meta = json.loads(data['manifest.json'])
     require(isinstance(meta, dict), 'Expected JSON object')
     task = meta.get('task')
-    require(isinstance(task, str) and re.fullmatch(r'T-\d{3,}', task), 'Invalid task')
+    pattern = task_pattern(root)
+    require(isinstance(task, str) and re.fullmatch(pattern, task), 'Invalid task; expected ' + pattern)
     patch = data['changes.patch']
     require(meta.get('sha256') == hashlib.sha256(patch).hexdigest(), 'Patch hash mismatch')
     if 'base_commit' in meta:
@@ -39,6 +60,20 @@ def package(path, root):
     else:
         print('WARNING: no base commit supplied')
     return patch, task
+
+
+def review_section(hunk, token):
+    # Git may reuse an unchanged status as context under a newly added heading.
+    active = False
+    for line in hunk.splitlines():
+        if not line.startswith((b'+', b' ')):
+            continue
+        text = line[1:]
+        if text.startswith(b'## '):
+            active = bool(token.match(text[3:]))
+        elif active and re.fullmatch(rb'(?:- )?Status: (Review|Blocked)', text):
+            return True
+    return False
 
 
 def inspect(root, patch, task=None):
@@ -54,7 +89,7 @@ def inspect(root, patch, task=None):
         name = PurePosixPath(path.lower())
         require(not name.name.startswith('.env') and name.suffix not in ('.pem', '.key', '.p12')
                 and name.name not in ('id_rsa', 'id_ed25519'), 'Sensitive path: ' + repr(path))
-        if path.startswith(('AIFlow/bin/', '.github/')) or path in ('AGENTS.md', 'install.py'):
+        if path.startswith(('AIFlow/bin/', '.github/')) or path in ('AGENTS.md', 'install.py', 'AIFlow/config.json'):
             print('REVIEW protected path:', repr(path))
         if added.isdigit() and int(added):
             paths.add(path)
@@ -64,12 +99,14 @@ def inspect(root, patch, task=None):
         require(path in paths, 'Missing additions to ' + path)
         if task:
             chunks = re.split(rb'(?m)^diff --git ', patch)[1:]
-            lines = [line[1:] for chunk in chunks if chunk.startswith(f'a/{path} b/{path}\n'.encode())
-                     for line in chunk.splitlines() if line.startswith(b'+')]
-            require(re.search(rb'\b' + task.encode() + rb'\b', b'\n'.join(lines)), 'Missing task in ' + path)
+            hunks = [hunk for chunk in chunks if chunk.startswith(f'a/{path} b/{path}\n'.encode())
+                     for hunk in re.split(rb'(?m)^@@ [^\n]*\n', chunk)[1:]]
+            token = re.compile(rb'\b' + task.encode() + rb'\b')
+            require(any(token.search(line) for hunk in hunks for line in hunk.splitlines()
+                        if line.startswith(b'+')), 'Missing task in ' + path)
             if file == 'TASKS.md':
-                require(any(line in (b'- Status: Review', b'- Status: Blocked') for line in lines),
-                        'Expected Review or Blocked status')
+                require(any(review_section(hunk, token) for hunk in hunks),
+                        'Expected Review or Blocked status under the task heading')
 
 
 def validate(root, path, zipped):
@@ -77,6 +114,6 @@ def validate(root, path, zipped):
         require(path.is_file() and path.stat().st_size <= LIMIT, 'Expected file up to 8 MiB')
         patch, task = package(path, root) if zipped else (path.read_bytes(), None)
         inspect(root, patch, task)
-    except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, zlib.error, sp.CalledProcessError) as exc:
+    except (OSError, ValueError, RuntimeError, RecursionError, zipfile.BadZipFile, zlib.error, sp.CalledProcessError) as exc:
         raise SystemExit('FAIL: ' + str(exc)) from None
     print('PASS: preflight only; review and test before committing')
