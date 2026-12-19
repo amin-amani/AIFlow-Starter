@@ -11,7 +11,7 @@ trap 'rm -rf -- "$tmp"' EXIT
 git clone --quiet --depth 1 --single-branch --branch main "$url" "$tmp/src"
 echo "Starter main: $(git -C "$tmp/src" rev-parse --short HEAD)"
 files=()
-for path in AIFlow/bin/aiflow AIFlow/bin/delivery.py; do
+for path in AIFlow/bin/aiflow AIFlow/bin/delivery.py AIFlow/bin/VERSION; do
     src="$tmp/src/$path"
     [[ $(git -C "$tmp/src" ls-files -s -- "$path") == 100* && -f $src && ! -L $src ]] || fail "Missing or invalid upstream file: $path. Is T-001 merged?"
     [[ ! -L $path ]] || fail "Symlink: $path"

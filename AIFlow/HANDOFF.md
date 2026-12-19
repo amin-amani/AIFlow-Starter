@@ -1,9 +1,9 @@
-# Handoff — T-009
+# Handoff — T-010
 
-- Branch and base SHA: feature/project-task-ids from 86eb41ffe16e788d0ef37e44a13cbf9185365b4c.
-- Status: Review; patch only, not published. v0.1.0 exists. Keep T-002 in review.
-- Files: AIFlow/bin/delivery.py, AIFlow/README.md, AIFlow/TASKS.md, AIFlow/HANDOFF.md and tests/delivery_test.py.
-- Decision: optional checkout config for ZIP task IDs. Accept a context status in the matching task section, not a status from another task.
-- Verification before / after: 7 baseline cases; 24 after. Actual MM-005 ZIP passed with MM config against 2a20853 in an isolated checkout.
-- Risks: custom ledger layouts may need changes. No updater or MicroMosaic installation changes. Hosted matrix pending.
-- Next action: review T-009 via PR; design safe, pinned upgrades separately before releasing v0.2.0.
+- Branch and base SHA: feature/installed-version from 59c97188a70d05b18a76c95d20df88b715835c48 (T-009 merged via PR #2).
+- Status: Review; patch only. v0.2.0-dev is not a release. T-002 remains in review.
+- Files: AIFlow/bin/{VERSION,aiflow,delivery.py,update-aiflow.sh}, AIFlow/{README,TASKS,HANDOFF}.md, tests/version_test.py and .github/workflows/tests.yml.
+- Decision: ship a local marker via the existing installer and include it in the updater file list. Reuse ZIP task settings for display.
+- Verification before / after: 24 delivery cases before and after; 8 new installed version cases and bash syntax passed locally on Linux.
+- Risks: old updater scripts omit VERSION. The marker is not proof of file integrity. Hosted CI and live upgrades not tested.
+- Next action: review T-010 and run PR CI. Plan update discovery separately; do not update customized projects from main.

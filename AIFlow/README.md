@@ -5,6 +5,7 @@ Fill in PROJECT.md once. Keep TASKS.md as a ledger and HANDOFF.md as a short che
 Optional CLI: Git and Python 3.8+, from repository root:
 
 ```sh
+python3 AIFlow/bin/aiflow version
 python3 AIFlow/bin/aiflow status
 python3 AIFlow/bin/aiflow context
 python3 AIFlow/bin/aiflow export
@@ -15,6 +16,12 @@ python3 AIFlow/bin/aiflow validate T-001.zip
 ```
 
 Both preflight commands check applicability and whitespace without applying changes. Include additions to AIFlow/TASKS.md and AIFlow/HANDOFF.md. Common key and .env filenames fail; CLI, installer, AGENTS.md and .github changes prompt review. These heuristics are not a security boundary or a substitute for inspecting renames, secrets, task context and running tests.
+
+## Installed tool version
+
+`version` reads `AIFlow/bin/VERSION` and effective project task settings locally, without Git or network access. The installer copies this marker with the tools. It describes the Starter tools, not your project or a verified Git revision. Use `vMAJOR.MINOR.PATCH` for releases and append `-dev` for development builds. Update the marker when preparing a release.
+
+The new CLI reports `unknown` if the marker is missing; older CLIs lack this command. Invalid markers or settings return a nonzero exit code. Older update scripts do not copy VERSION: review all tool files together when migrating. The current updater still targets main, not a pinned release.
 
 ## Project task IDs for ZIP validation
 
