@@ -61,3 +61,6 @@ jobs:
       - name: Run delivery tests
         run: |
           python tests/delivery_test.py
+
+      - name: Check installed version offline
+        run: python tests/version_test.py

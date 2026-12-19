@@ -16,14 +16,14 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def task_pattern(root):
+def task_settings(root):
     path = root / 'AIFlow' / 'config.json'
     require(path.resolve() == path and not path.is_symlink(), 'Linked AIFlow config')
     try:
         with path.open('rb') as stream:
             raw = stream.read(4097)
     except FileNotFoundError:
-        return r'T-[0-9]{3,}'
+        return 'T', 3
     require(len(raw) <= 4096, 'AIFlow config exceeds 4 KiB')
     config = json.loads(raw.decode('utf-8-sig'))
     require(isinstance(config, dict) and set(config) <= {'task_prefix', 'task_digits'},
@@ -33,7 +33,7 @@ def task_pattern(root):
     require(isinstance(prefix, str) and re.fullmatch('[A-Z][A-Z0-9]{0,15}', prefix),
             'Invalid task_prefix')
     require(type(digits) is int and 1 <= digits <= 12, 'Invalid task_digits')
-    return rf'{prefix}-[0-9]{{{digits},}}'
+    return prefix, digits
 
 
 def package(path, root):
@@ -50,7 +50,8 @@ def package(path, root):
     meta = json.loads(data['manifest.json'])
     require(isinstance(meta, dict), 'Expected JSON object')
     task = meta.get('task')
-    pattern = task_pattern(root)
+    prefix, digits = task_settings(root)
+    pattern = rf'{prefix}-[0-9]{{{digits},}}'
     require(isinstance(task, str) and re.fullmatch(pattern, task), 'Invalid task; expected ' + pattern)
     patch = data['changes.patch']
     require(meta.get('sha256') == hashlib.sha256(patch).hexdigest(), 'Patch hash mismatch')
