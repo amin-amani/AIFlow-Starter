@@ -23,6 +23,12 @@ Both preflight commands check applicability and whitespace without applying chan
 
 The new CLI reports `unknown` if the marker is missing; older CLIs lack this command. Invalid markers or settings return a nonzero exit code. Older update scripts do not copy VERSION: review all tool files together when migrating. The current updater still targets main, not a pinned release.
 
+## Check for updates
+
+Run `python3 AIFlow/bin/aiflow check-update` to compare the local marker with GitHub's latest public stable release of amin-amani/AIFlow-Starter, not main. Only this explicit check requests release metadata (no project data or token). It neither installs files nor runs the updater. Older updater scripts omit update_check.py; review the complete tool set when migrating.
+
+Versions compare numerically: `v0.1.0 < v0.2.0-dev < v0.2.0`. Exit 0 means comparison succeeded, including when an update is available. Exit 1 means comparison failed (missing marker, invalid metadata, network or API error). The request uses a 10-second socket timeout and reads at most 1 MiB plus one byte.
+
 ## Project task IDs for ZIP validation
 
 Without configuration, use `T-001` (at least three ASCII digits). To accept IDs such as `MM-005` instead, create `AIFlow/config.json` in the receiving project **before** validation:

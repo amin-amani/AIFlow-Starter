@@ -38,11 +38,17 @@ Append entries from templates/task.md below. Start with T-001.
 - Status: Backlog
 - Acceptance criteria: optional knowledge queries without requiring Graphify for core commands.
 
-## T-010 — Installed version tracking
+## T-011 — Read-only release discovery
 - Status: Review
+- Scope: check-update CLI, helper, updater file list, documentation and CI.
+- Acceptance criteria: compare stable release metadata with local versions including -dev; handle errors without installing or editing files.
+- Evidence / blockers: 50 offline cases and one live comparison passed locally. Hosted CI pending.
+
+## T-010 — Installed version tracking
+- Status: Done
 - Scope: Offline version command, tool marker, updater file list, docs and CI tests.
 - Acceptance criteria: report the installed tool version and effective task settings; handle missing metadata without writing; reject invalid metadata.
-- Evidence / blockers: 24 delivery and 8 version cases passed locally. Hosted CI pending.
+- Evidence / blockers: merged via PR #3 at 434c4df. CI run 50545304804 passed on Ubuntu, Windows and macOS.
 
 ## T-009 — Configurable delivery task IDs
 - Status: Done

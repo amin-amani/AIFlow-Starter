@@ -64,3 +64,6 @@ jobs:
 
       - name: Check installed version offline
         run: python tests/version_test.py
+
+      - name: Test release checks offline
+        run: python tests/update_check_test.py
