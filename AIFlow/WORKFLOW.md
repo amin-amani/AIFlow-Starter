@@ -4,11 +4,16 @@
 
 Read the bootstrap and project rules. Check `git status -sb` and `git rev-parse HEAD` (an empty repository has no HEAD commit). Compare the handoff with the checkout; Git determines actual state. Never reset or overwrite unrelated work. If a task overlaps pending edits, agree on a baseline first. For read-only questions do not edit memory.
 
+## Task status
+
+- `Review`: The work is ready for review but has not been merged into its target branch (usually `main`). A commit or push to a feature branch, even with passing CI, does not change this status.
+- `Done`: The delivery has been merged into its target branch. The feature branch need not be deleted, and no separate post-merge owner confirmation is required. Enforce any required checks before merging.
+
 ## Resume and reconcile
 
-`HANDOFF.md` is a delivery checkpoint, not a live record. On `resume`, compare the previous task with Git history and the project's acceptance rules. Verify the merge into the target branch and required checks on the accepted revision where applicable. For projects without a merge or CI process, use the project's documented acceptance evidence or explicit owner confirmation. Never infer acceptance from delivery alone.
+`HANDOFF.md` is a delivery checkpoint, not a live record. On `resume`, verify whether the previous delivery was merged into its target branch. For projects without a merge process, use the project's documented acceptance evidence or explicit owner confirmation. Never infer acceptance from delivery alone.
 
-Report the result without editing files or starting unapproved work. If acceptance is confirmed and all required checks passed, treat the task as Done. Record that status and evidence (PR, commit and CI run when applicable) in `TASKS.md` in the next approved task's patch. No separate sync commit is needed unless the owner requests one. If required evidence is missing, pending, failed or conflicting, preserve the status and report what remains unresolved.
+Report the result without editing files or starting unapproved work. If the merge (or equivalent acceptance for projects without a merge process) is verified, treat the task as Done. Record that status and evidence (PR, commit and CI run when applicable) in `TASKS.md` in the next approved task's patch. No separate sync commit is needed unless the owner requests one. If the merge or equivalent acceptance cannot be verified, preserve the status and report what remains unresolved.
 
 ## Task branches
 
@@ -32,4 +37,4 @@ In an isolated checkout with a clean starting commit, use `git diff --binary HEA
 
 ## Owner
 
-Review the patch and base. In a clean matching checkout, run `git apply --stat changes.patch`, `git apply --check changes.patch`, then `git apply changes.patch` only if approved. Inspect new files too. Run checks, commit and publish yourself. Confirm acceptance according to project rules.
+Review the patch and base. In a clean matching checkout, run `git apply --stat changes.patch`, `git apply --check changes.patch`, then `git apply changes.patch` only if approved. Inspect new files too. Run checks, commit and publish yourself. Run any required checks before merging into the target branch; the merge records acceptance.
