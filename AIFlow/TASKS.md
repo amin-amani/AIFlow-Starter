@@ -63,17 +63,26 @@ Append entries from templates/task.md below. Start with T-001.
 - Evidence / blockers: confirm CI on the final commit before tagging.
 
 ## T-012 — Clarify handoff ownership and reconciliation
-- Status: Review
+- Status: Done
 - Delivery: folded into T-013; do not apply the standalone patch.
 - Scope: Starter workflow and memory only; no tooling changes.
 - Acceptance criteria: require same-patch handoffs, read-only resume and verified reconciliation in the next approved patch, including projects without hosted CI.
-- Evidence / blockers: see delivery report for offline suites, fresh installation and patch checks.
+- Evidence / blockers: merged with T-013 via PR #5 at 338ea70; CI run 50856442400 passed.
 
 ## T-013 — Track task branches in AIFlow deliveries
-- Status: Review
+- Status: Done
 - Base branch / SHA: main at 6f40b6cb77e39b6e90ac0d397b8818f2ef46fd92
 - Actual checkout branch: main (isolated clone)
 - Recommended branch (proposal only): feature/t-013-branch-conventions
 - Scope: combine T-012 with branch guidance, templates and optional ZIP checks.
 - Acceptance criteria: accept legacy ZIPs and configured IDs; reject malformed or mismatched suggestions without switching branches.
-- Evidence / blockers: see T-013 REPORT.md for offline tests and preflight; owner review pending.
+- Evidence / blockers: merged via PR #5 at 338ea70; CI run 50856442400 passed.
+
+## T-014 — Define Review and Done by target-branch merge
+- Status: Review
+- Base branch / SHA: main at 338ea70
+- Actual checkout branch: detached HEAD (isolated clone)
+- Recommended branch (proposal only): docs/t-014-task-status
+- Scope: Workflow and delivery records.
+- Acceptance criteria: keep unmerged feature-branch work in Review; treat a verified target-branch merge as Done without separate post-merge approval or feature-branch deletion.
+- Evidence / blockers: documentation-only change; see handoff.
