@@ -39,10 +39,10 @@ Append entries from templates/task.md below. Start with T-001.
 - Acceptance criteria: optional knowledge queries without requiring Graphify for core commands.
 
 ## T-011 — Read-only release discovery
-- Status: Review
+- Status: Done
 - Scope: check-update CLI, helper, updater file list, documentation and CI.
 - Acceptance criteria: compare stable release metadata with local versions including -dev; handle errors without installing or editing files.
-- Evidence / blockers: 50 offline cases and one live comparison passed locally. Hosted CI pending.
+- Evidence / blockers: 50 offline cases and one live comparison passed locally. Merged via PR #4 at 5451a21; CI run 50546708366 passed on Ubuntu, Windows and macOS.
 
 ## T-010 — Installed version tracking
 - Status: Done
@@ -61,3 +61,19 @@ Append entries from templates/task.md below. Start with T-001.
 - Scope: README, CI badge, task ledger and handoff.
 - Acceptance criteria: verify delivery, then publish the reviewed commit as v0.1.0.
 - Evidence / blockers: confirm CI on the final commit before tagging.
+
+## T-012 — Clarify handoff ownership and reconciliation
+- Status: Review
+- Delivery: folded into T-013; do not apply the standalone patch.
+- Scope: Starter workflow and memory only; no tooling changes.
+- Acceptance criteria: require same-patch handoffs, read-only resume and verified reconciliation in the next approved patch, including projects without hosted CI.
+- Evidence / blockers: see delivery report for offline suites, fresh installation and patch checks.
+
+## T-013 — Track task branches in AIFlow deliveries
+- Status: Review
+- Base branch / SHA: main at 6f40b6cb77e39b6e90ac0d397b8818f2ef46fd92
+- Actual checkout branch: main (isolated clone)
+- Recommended branch (proposal only): feature/t-013-branch-conventions
+- Scope: combine T-012 with branch guidance, templates and optional ZIP checks.
+- Acceptance criteria: accept legacy ZIPs and configured IDs; reject malformed or mismatched suggestions without switching branches.
+- Evidence / blockers: see T-013 REPORT.md for offline tests and preflight; owner review pending.

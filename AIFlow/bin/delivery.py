@@ -36,6 +36,21 @@ def task_settings(root):
     return prefix, digits
 
 
+def check_branches(meta, task):
+    if 'base_branch' in meta:
+        base = meta['base_branch']
+        require(isinstance(base, str) and base and len(base) <= 255 and base.isprintable()
+                and base != 'HEAD' and not base.startswith(('-', 'refs/'))
+                and sp.run(['git', 'check-ref-format', 'refs/heads/' + base]).returncode == 0,
+                'Invalid base_branch')
+    if 'recommended_branch' in meta:
+        name = meta['recommended_branch']
+        pattern = rf'[a-z][a-z0-9]*/{task.lower()}-[a-z0-9]+(?:-[a-z0-9]+)*'
+        require(isinstance(name, str) and len(name) <= 255 and re.fullmatch(pattern, name),
+                'Invalid recommended_branch for ' + task)
+        require(name != meta.get('base_branch'), 'Recommended branch equals base branch')
+
+
 def package(path, root):
     with zipfile.ZipFile(path) as archive:
         entries = archive.infolist()
@@ -53,6 +68,7 @@ def package(path, root):
     prefix, digits = task_settings(root)
     pattern = rf'{prefix}-[0-9]{{{digits},}}'
     require(isinstance(task, str) and re.fullmatch(pattern, task), 'Invalid task; expected ' + pattern)
+    check_branches(meta, task)
     patch = data['changes.patch']
     require(meta.get('sha256') == hashlib.sha256(patch).hexdigest(), 'Patch hash mismatch')
     if 'base_commit' in meta:
