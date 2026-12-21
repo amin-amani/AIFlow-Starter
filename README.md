@@ -15,6 +15,10 @@ For a new repository, use this directory as the root. For an existing repository
 
 Fill in AIFlow/PROJECT.md. Review with `git status --short` and inspect new files before staging. Publish the reviewed files yourself for other agents to see. See [usage](AIFlow/README.md).
 
+## Publish a reviewed ZIP (optional)
+
+On the clean matching base branch, `python3 AIFlow/bin/aiflow deliver ../T-001.zip` checks the ZIP and asks before creating, committing and publishing a new branch to `origin`. See [requirements and recovery](AIFlow/README.md#guided-delivery-optional). Use `validate` for read-only preflight.
+
 ## Verify and update
 
 Run `python3 tests/delivery_test.py` in the Starter checkout. CI also checks the CLI and Bash syntax on Linux, Windows and macOS. On Windows use `py` if needed.

@@ -17,6 +17,16 @@ python3 AIFlow/bin/aiflow validate T-001.zip
 
 Both preflight commands check applicability and whitespace without applying changes. Include additions to AIFlow/TASKS.md and AIFlow/HANDOFF.md. Common key and .env filenames fail; CLI, installer, AGENTS.md and .github changes prompt review. These heuristics are not a security boundary or a substitute for inspecting renames, secrets, task context and running tests.
 
+## Guided delivery (optional)
+
+For a **trusted ZIP you have already reviewed**, start on its clean, up-to-date base branch. Keep the ZIP outside the checkout. Confirm the configured `origin` is yours. Git 2.23+ and a single matching fetch/push URL are required. No GitHub or CI integration is needed.
+
+```sh
+python3 AIFlow/bin/aiflow deliver ../T-001.zip
+```
+
+Unlike `validate`, `deliver` requires `base_branch`, full `base_commit` and `recommended_branch`. It checks local HEAD and the remote base, checks the patch, rejects existing local or remote task branches and prints a summary. It never pulls or silently changes the base. If behind, update the base yourself and recheck the ZIP. An exact `yes` authorizes creating the branch, staging the patch, committing with `COMMIT_MESSAGE.txt` and pushing only a new branch to `origin`. The empty push lease refuses an existing branch, even after a race. Never pipe automatic approval. Git hooks still run. The command does not run project tests, open a PR, or merge. Run required checks separately. On failure, inspect `git status` and `git log -1`; there is no automatic rollback. Use the manual workflow without a suitable remote.
+
 ## Installed tool version
 
 `version` reads `AIFlow/bin/VERSION` and effective project task settings locally, without Git or network access. The installer copies this marker with the tools. It describes the Starter tools, not your project or a verified Git revision. Use `vMAJOR.MINOR.PATCH` for releases and append `-dev` for development builds. Update the marker when preparing a release.

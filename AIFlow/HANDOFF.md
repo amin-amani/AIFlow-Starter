@@ -1,10 +1,10 @@
-# Handoff — T-014
+# Handoff — T-015
 
-- Base branch / SHA: main at 338ea70.
-- Actual checkout branch or detached HEAD: detached HEAD (isolated clone).
-- Recommended branch (proposal only): docs/t-014-task-status.
-- Status and unpublished changes: Review at delivery. Reconciled T-012 and T-013 as Done via PR #5 at 338ea70; CI run 50856442400 succeeded.
-- Files and decisions: WORKFLOW.md defines Review and Done by merge into the target branch; no post-merge owner confirmation or feature-branch deletion is required. TASKS.md records reconciliation and the current task.
-- Verification before / after: baseline 67 offline cases passed; documentation-only change, runtime suites not rerun. Patch whitespace and applicability checked against 338ea70.
-- Risks and blockers: none identified; no hosted CI was run for this delivery.
-- Next action: owner reviews and merges into main after any required checks.
+- Base branch / SHA: main at c162012e10e58304ed20494a03ad3f66802e6160.
+- Actual checkout branch: main (isolated clone).
+- Recommended branch (proposal only): feature/t-015-guided-delivery.
+- Status and unpublished changes: Review. T-014 merged into main via PR #6 at c162012. No changes published to the owner repository.
+- Files and decisions: aiflow and delivery.py implement optional guided ZIP publication. Updated READMEs, workflow, ledger, offline integration test and CI. No changes to existing installation policy. Start on the exact base; no automatic pull or merge.
+- Verification before / after: 67 existing offline checks passed before and after. Eight new guided delivery checks passed using a temporary installed project and bare local remote. No hosted CI run for T-015.
+- Risks and blockers: review protected tooling and CI. Only use trusted packages. A failure may leave a local branch, index or commit. Check status before retrying.
+- Next action: manually review and apply T-015, then check project CI before merging. Use deliver for subsequent tasks.

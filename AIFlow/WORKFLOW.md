@@ -37,4 +37,6 @@ In an isolated checkout with a clean starting commit, use `git diff --binary HEA
 
 ## Owner
 
+For reviewed packages, owners may use the optional `deliver` command in AIFlow/README.md instead of manually applying, committing and pushing. Only explicit confirmation authorizes these operations. This is not `validate`; keep using manual delivery without a compatible remote or when project policy requires checks before commit.
+
 Review the patch and base. In a clean matching checkout, run `git apply --stat changes.patch`, `git apply --check changes.patch`, then `git apply changes.patch` only if approved. Inspect new files too. Run checks, commit and publish yourself. Run any required checks before merging into the target branch; the merge records acceptance.

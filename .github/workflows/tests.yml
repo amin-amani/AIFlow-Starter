@@ -62,6 +62,9 @@ jobs:
         run: |
           python tests/delivery_test.py
 
+      - name: Test guided delivery against a local bare remote
+        run: python tests/deliver_test.py
+
       - name: Check installed version offline
         run: python tests/version_test.py
 
