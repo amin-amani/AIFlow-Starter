@@ -79,10 +79,19 @@ Append entries from templates/task.md below. Start with T-001.
 - Evidence / blockers: merged via PR #5 at 338ea70; CI run 50856442400 passed.
 
 ## T-014 — Define Review and Done by target-branch merge
-- Status: Review
+- Status: Done
 - Base branch / SHA: main at 338ea70
 - Actual checkout branch: detached HEAD (isolated clone)
 - Recommended branch (proposal only): docs/t-014-task-status
 - Scope: Workflow and delivery records.
 - Acceptance criteria: keep unmerged feature-branch work in Review; treat a verified target-branch merge as Done without separate post-merge approval or feature-branch deletion.
-- Evidence / blockers: documentation-only change; see handoff.
+- Evidence / blockers: merged into main via PR #6 at c162012.
+
+## T-015 — Guided ZIP delivery to a new origin branch
+- Status: Review
+- Base branch / SHA: main at c162012e10e58304ed20494a03ad3f66802e6160
+- Actual checkout branch: main (isolated clone)
+- Recommended branch (proposal only): feature/t-015-guided-delivery
+- Scope: optional CLI, documentation, offline tests and CI invocation.
+- Acceptance criteria: check clean matching base and package; require confirmation before creating, applying, committing and pushing a new task branch. No project tests, PR or merge in the command. Preserve read-only validation.
+- Evidence / blockers: see HANDOFF.md and REPORT.md.

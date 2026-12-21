@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AIFlow: inspect a Git checkout or export local context."""
+"""AIFlow: inspect a checkout, export context or publish a reviewed ZIP."""
 import argparse
 import re
 import stat
@@ -11,12 +11,17 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parents[2]
 p = argparse.ArgumentParser(description=__doc__)
-p.add_argument('command', choices=['version','check-update','status','context','export','verify','check-patch','validate'])
+p.add_argument('command', choices=['version','check-update','status','context','export','verify','check-patch','validate','deliver'])
 p.add_argument('--full', action='store_true', help='Sensitive: include all Git refs and tracked edits')
 p.add_argument('check', nargs='*', help='verification command after --')
 a = p.parse_args()
 if a.full and a.command != 'export': p.error('--full requires export')
 sys.dont_write_bytecode = True
+if a.command == 'deliver':
+    if len(a.check) != 1: p.error('Supply one reviewed ZIP path')
+    from delivery import deliver
+    deliver(root, Path(a.check[0]))
+    raise SystemExit(0)
 if a.command in ('check-patch', 'validate'):
     if len(a.check) != 1: p.error('Supply one patch or ZIP path')
     from delivery import validate

@@ -1,4 +1,4 @@
-"""Read-only checks for AIFlow deliveries."""
+"""Read-only preflight and separate, opt-in publication of reviewed ZIPs."""
 import hashlib
 import json
 import re
@@ -51,7 +51,7 @@ def check_branches(meta, task):
         require(name != meta.get('base_branch'), 'Recommended branch equals base branch')
 
 
-def package(path, root):
+def read_package(path, root):
     with zipfile.ZipFile(path) as archive:
         entries = archive.infolist()
         require(len(entries) == 4 and set(archive.namelist()) == FILES, 'Unexpected ZIP members')
@@ -76,7 +76,12 @@ def package(path, root):
         require(meta['base_commit'] == head.decode().strip(), 'Base commit mismatch')
     else:
         print('WARNING: no base commit supplied')
-    return patch, task
+    return patch, meta, data['COMMIT_MESSAGE.txt']
+
+
+def package(path, root):
+    patch, meta, _ = read_package(path, root)
+    return patch, meta['task']
 
 
 def review_section(hunk, token):
@@ -134,3 +139,49 @@ def validate(root, path, zipped):
     except (OSError, ValueError, RuntimeError, RecursionError, zipfile.BadZipFile, zlib.error, sp.CalledProcessError) as exc:
         raise SystemExit('FAIL: ' + str(exc)) from None
     print('PASS: preflight only; review and test before committing')
+
+
+def deliver(root, path):
+    """Publish only a new branch; never reset or retry partial work."""
+    def git(*args, data=None):
+        return sp.check_output(['git', *args], cwd=root, input=data)
+
+    def checkout():
+        require(not git('status', '--porcelain', '--untracked-files=all'), 'Working tree not clean')
+        require(git('symbolic-ref', '--short', 'HEAD').decode().strip() == base,
+                'Start on the declared base branch: ' + base)
+        require(git('rev-parse', 'HEAD').decode().strip() == sha, 'Base commit changed')
+        require(not git('branch', '--list', branch), 'Local branch already exists')
+
+    try:
+        require(path.is_file() and path.stat().st_size <= LIMIT, 'Expected ZIP up to 8 MiB')
+        patch, meta, message = read_package(path, root)
+        base, sha, branch = (meta.get(k) for k in ('base_branch', 'base_commit', 'recommended_branch'))
+        require(base and sha and branch, 'deliver requires base_branch, base_commit and recommended_branch')
+        require(not git('rev-parse', '--show-prefix').strip(), 'Run with AIFlow at the repository root')
+        checkout()
+        inspect(root, patch, meta['task'])
+        git('apply', '--index', '--check', '-', data=patch)
+        remote = git('remote', 'get-url', '--push', '--all', 'origin')
+        require(len(remote.splitlines()) == 1 and remote == git('remote', 'get-url', 'origin'),
+                'Expected a single matching origin fetch and push destination')
+        ref = 'refs/heads/' + branch
+        base_ref = 'refs/heads/' + base
+        refs = git('ls-remote', '--heads', 'origin', base_ref, ref).decode().splitlines()
+        require(sha + '\t' + base_ref in refs, 'origin base differs from the ZIP')
+        require(not any(line.endswith('\t' + ref) for line in refs), 'Remote branch already exists')
+        print(git('apply', '--stat', '-', data=patch).decode(errors='replace'))
+        print('Commit:', ascii(message.decode().strip()))
+        answer = input(f'Create {branch} from {base} ({sha[:12]}), apply, commit and push to origin? Type yes: ')
+        require(answer == 'yes', 'Cancelled')
+        checkout()
+        git('switch', '-c', branch, sha)
+        git('apply', '--index', '-', data=patch)
+        git('diff', '--cached', '--check')
+        git('commit', '-F', '-', data=message)
+        # Empty lease requires absence even if a competing push won the race.
+        git('push', '--no-follow-tags', '-u', '--force-with-lease=' + ref + ':', 'origin', ref + ':' + ref)
+        print('Published origin/' + branch + '. Run required checks before merging.')
+    except (EOFError, OSError, ValueError, RuntimeError, RecursionError, zipfile.BadZipFile,
+            zlib.error, sp.CalledProcessError) as exc:
+        raise SystemExit(f'FAIL: {exc}. Check git status before retrying.') from None
