@@ -29,6 +29,10 @@ Run `python3 AIFlow/bin/aiflow check-update` to compare the local marker with Gi
 
 Versions compare numerically: `v0.1.0 < v0.2.0-dev < v0.2.0`. Exit 0 means comparison succeeded, including when an update is available. Exit 1 means comparison failed (missing marker, invalid metadata, network or API error). The request uses a 10-second socket timeout and reads at most 1 MiB plus one byte.
 
+## Optional ZIP branch metadata
+
+For example, a T-013 manifest can add `"base_branch": "main"` and `"recommended_branch": "feature/t-013-branch-conventions"`. See [Task branches](WORKFLOW.md#task-branches) for validation and project overrides. Omit unknown fields rather than using null. Raw patches contain no manifest.
+
 ## Project task IDs for ZIP validation
 
 Without configuration, use `T-001` (at least three ASCII digits). To accept IDs such as `MM-005` instead, create `AIFlow/config.json` in the receiving project **before** validation:

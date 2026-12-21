@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory() as tmp:
         check('validate', expected)
     config = root / 'AIFlow/config.json'
 
-    def profile(settings, task, expected, status=b'Review'):
+    def profile(settings, task, expected, status=b'Review', **branches):
         if settings is None:
             config.unlink(missing_ok=True)
         else:
@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as tmp:
         body = patch.replace(b'+## T-001', b'+## ' + task.encode())
         body = body.replace(b'+- Status: Review', b'+Status: ' + status)
         with zipfile.ZipFile(path, 'w') as archive:
-            meta = dict(task=task, sha256=hashlib.sha256(body).hexdigest())
+            meta = dict(task=task, sha256=hashlib.sha256(body).hexdigest(), **branches)
             archive.writestr('manifest.json', json.dumps(meta))
             archive.writestr('changes.patch', body)
             archive.writestr('REPORT.md', 'report')
@@ -58,6 +58,14 @@ with tempfile.TemporaryDirectory() as tmp:
         check('validate', expected)
 
     mm = '{"task_prefix":"MM"}'
+    profile(None, 'T-001', 0, base_branch='release/V1.0')
+    profile(mm, 'MM-005', 0, base_branch='main', recommended_branch='feature/mm-005-check-2')
+    profile(None, 'T-001', 0, recommended_branch='docs/t-001-guide')
+    for base in [None, 'HEAD', 'bad..name', '-option', 'refs/heads/main', 'a\0b', 'docs/t-001-guide']:
+        profile(None, 'T-001', 1, base_branch=base, recommended_branch='docs/t-001-guide')
+    for name in [False, 'docs/t-002-guide', 'docs/T-001-guide', 'docs/t-001-',
+                 'fix/t-001-bad--slug', 'fix/t-001-a/b', 'fix/t-001-' + 'x' * 256]:
+        profile(None, 'T-001', 1, recommended_branch=name)
     profile(None, 'MM-005', 1)
     profile(mm, 'MM-005', 0)
     profile(mm, 'MM-006', 0, b'Blocked')
@@ -81,4 +89,4 @@ with tempfile.TemporaryDirectory() as tmp:
     patch = sp.check_output(['git', 'diff'], cwd=root)
     sp.run(['git', 'restore', '.'], cwd=root, check=True)
     profile(mm, 'MM-005', 0)
-    print('7 baseline and 17 profile cases passed')
+    print('7 baseline, 17 profile and 17 branch cases passed')
