@@ -185,7 +185,7 @@ def validate(root, path, command, step):
     print('PASS: preflight only; review and test before committing')
 
 
-def deliver(root, path, step):
+def deliver(root, path, step, sync_main=False):
     """Publish only a new branch; never reset or retry partial work."""
     def local(*args, data=None):
         return git(root, *args, data=data)
@@ -196,8 +196,32 @@ def deliver(root, path, step):
                 'Start on the declared base branch before delivery')
         require(not local('branch', '--list', branch), 'Local branch already exists')
 
+    if sync_main:
+        step('sync-main')
+        require(path.is_file() and path.stat().st_size <= LIMIT, 'Expected ZIP file up to 8 MiB')
+        require(Path(local('rev-parse', '--show-toplevel').decode().strip()).resolve() == root,
+                'Run with AIFlow at the repository root')
+        require(not local('status', '--porcelain', '--untracked-files=all'), 'Working tree not clean')
+        git_dir = Path(local('rev-parse', '--absolute-git-dir').decode().strip())
+        for state in ('MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply', 'sequencer'):
+            require(not (git_dir / state).exists(), 'Finish the Git operation before syncing main')
+        step('git-remote')
+        remote = local('remote', 'get-url', '--push', '--all', 'origin')
+        require(len(remote.splitlines()) == 1 and remote == local('remote', 'get-url', 'origin'),
+                'Expected a single matching origin fetch and push destination')
+        step('sync-main')
+        local('fetch', '--no-tags', 'origin', 'refs/heads/main')
+        target = local('rev-parse', '--verify', 'FETCH_HEAD').decode().strip()
+        local('switch', 'main')
+        require(not local('status', '--porcelain', '--untracked-files=all'), 'Working tree not clean')
+        local('merge', '--ff-only', target)
+        require(local('rev-parse', 'HEAD').decode().strip() == target, 'Local main differs from origin/main')
+        print(f'Synced main with origin/main ({target[:12]}). A cancellation leaves main checked out.', flush=True)
+
     patch, meta, message, contract = read_package(path, root, step, strict=True)
     base, sha, branch = (meta[k] for k in ('base_branch', 'base_commit', 'recommended_branch'))
+    if sync_main:
+        require(base == 'main', 'deliver-main requires a ZIP based on main')
     checkout()
     step('validation')
     strict_inspect(root, patch, meta, contract)

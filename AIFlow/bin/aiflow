@@ -33,11 +33,11 @@ def installed_version():
 entrypoint = Path(sys.executable if getattr(sys, 'frozen', False) else __file__)
 root = entrypoint.resolve().parents[2]
 p = argparse.ArgumentParser(description=__doc__)
-p.add_argument('command', choices=['version','check-update','status','context','export','verify','check-patch','validate','deliver','preflight','suggest','migration-preview'])
+p.add_argument('command', choices=['version','check-update','status','context','export','verify','check-patch','validate','deliver','deliver-main','preflight','suggest','migration-preview'])
 p.add_argument('--full', action='store_true', help='Retired; never exports Git history')
 p.add_argument('check', nargs='*', help='ZIP path, suggest TASK TYPE SLUG BASE, or verification command after --')
 sys.dont_write_bytecode = True
-managed = ('deliver', 'validate', 'check-patch', 'preflight')
+managed = ('deliver', 'deliver-main', 'validate', 'check-patch', 'preflight')
 # The first non-option is the command, including with the retired --full flag.
 command = next((arg for arg in sys.argv[1:] if not arg.startswith('-')), None)
 if command in managed and not any(arg in ('-h', '--help') for arg in sys.argv[1:]):
@@ -56,8 +56,8 @@ if command in managed and not any(arg in ('-h', '--help') for arg in sys.argv[1:
     try:
         a = p.parse_args()
         require(not a.full and len(a.check) == 1, 'Supply exactly one package path without --full')
-        if command == 'deliver':
-            deliver(root, Path(a.check[0]), run.step)
+        if command in ('deliver', 'deliver-main'):
+            deliver(root, Path(a.check[0]), run.step, sync_main=command == 'deliver-main')
         else:
             validate(root, Path(a.check[0]), command, run.step)
     except SystemExit as exc:
@@ -71,6 +71,7 @@ if command in managed and not any(arg in ('-h', '--help') for arg in sys.argv[1:
     except sp.CalledProcessError:
         code, cause = 1, {
             'validation': 'Git rejected the patch; check applicability, whitespace and file modes at the pinned base',
+            'sync-main': 'Cannot sync main fast-forward-only; inspect local main and origin/main',
             'git-remote': 'Cannot verify origin refs; check connectivity, authentication and origin configuration',
             'commit': 'Git commit failed; inspect hooks, identity and staged changes',
             'push': 'Git push failed; verify credentials and remote branch state before any retry',

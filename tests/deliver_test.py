@@ -177,4 +177,32 @@ with tempfile.TemporaryDirectory() as tmp:
     assert git('rev-parse', 'HEAD') == git('rev-parse', 'origin/' + branch)
     assert git('log', '-1', '--format=%s').strip() == b'feat: example'
     assert not git('status', '--porcelain')
+    git('switch', '-c', 'main', 'trunk')
+    (root / 'sync-marker').write_text('remote advance')
+    git('add', 'sync-marker')
+    git('commit', '-qm', 'advance main')
+    advanced = git('rev-parse', 'HEAD').decode().strip()
+    git('push', 'origin', 'main')
+    git('switch', 'trunk')
+    git('branch', '-f', 'main', 'trunk')
+    auto_branch = 'feature/app-123-auto'
+    prepare(base_branch='main', base_commit=advanced, recommended_branch=auto_branch)
+    dirty = root / 'untracked'
+    dirty.touch()
+    outcome = record(cli('deliver-main', package, stdin=b'yes\n'))
+    assert outcome['stage'] == 'sync-main' and outcome['exit_status'] == 1
+    assert git('branch', '--show-current').strip() == b'trunk'
+    dirty.unlink()
+    outcome = record(cli('deliver-main', package, stdin=b'no\n'))
+    assert outcome['cause'] == 'Cancelled; exact yes is required'
+    assert git('branch', '--show-current').strip() == b'main'
+    assert git('rev-parse', 'HEAD').decode().strip() == advanced
+    assert not git('ls-remote', '--heads', 'origin', auto_branch)
+    git('switch', 'trunk')
+    outcome = record(cli('deliver-main', package, stdin=b'yes\n'))
+    assert outcome['exit_status'] == 0
+    assert git('branch', '--show-current').strip() == auto_branch.encode()
+    assert git('rev-parse', 'HEAD') == git('rev-parse', 'origin/' + auto_branch)
+    assert git('rev-parse', 'origin/main').decode().strip() == advanced
+    print('3 auto-sync delivery scenarios passed')
     print('8 original delivery cases plus 17 diagnostics/strict-path checks passed')

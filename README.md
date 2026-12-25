@@ -25,6 +25,10 @@ For an existing installation matching the same Starter revision, copy `aiflow.ex
 
 On the clean matching base branch, `python3 AIFlow/bin/aiflow deliver ../T-001.zip` checks the ZIP and asks before creating, committing and publishing a new branch to `origin`. See [requirements and recovery](AIFlow/README.md#guided-delivery-optional). Use `preflight` for strict read-only checking; `validate` supports legacy ZIPs.
 
+### Sync `main` before delivery (opt-in)
+
+Run `python3 AIFlow/bin/aiflow deliver-main ../T-001.zip` (or `./AIFlow/bin/aiflow.exe deliver-main ../T-001.zip` on Windows with a matching EXE build). Start with a clean checkout, a local `main` and an `origin` with matching fetch/push URLs. It fetches `origin/main`, switches to local `main` and fast-forwards it before validating the ZIP pinned to that exact `main` commit. If validation fails or you cancel, it does not restore the original checkout. Only an exact `yes` creates, commits and pushes the new branch; it never pushes `main`. Use ordinary `deliver` if you do not want automatic switching or synchronization.
+
 ## Verify and update
 
 Run `python3 tests/delivery_test.py` in the Starter checkout. CI also checks the CLI and Bash syntax on Linux, Windows and macOS. On Windows use `py` if needed.
