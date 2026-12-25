@@ -2,11 +2,11 @@
 
 - Task: T-017
 - Status: Review
-- Base branch / SHA: main / `2c02e99f16da939171d6e092f59a2afb8f9c7c8a`
+- Base branch / SHA: main / `14f6f94986bb333f5ad42e547f5a352aed7815b9`
 - Actual checkout branch: bugfix/t-017-windows-bash-ci
 - Recommended branch (proposal only): bugfix/t-017-windows-bash-ci
-- Unpublished changes: Windows Bash executable selection in the guided delivery integration test.
-- Files and decisions: tests/deliver_test.py now prefers Git for Windows and probes candidates before invoking the Bash entry point.
-- Verification before / after: run 51815744709 failed on windows-latest at the Bash entry-point assertion; Linux regression suite remains to be run and hosted Windows CI requires the change to be published.
-- Risks and blockers: native Windows cannot be reproduced from this Linux environment; WSL or other Bash implementations must be rejected if they cannot execute the probe.
-- Next action: review the patch, run checks, commit and publish only with explicit approval, then rerun hosted CI.
+- Unpublished changes: shared Bash executable selection for the guided delivery and migration integration tests.
+- Files and decisions: tests/bash_test_helper.py discovers only POSIX Bash or explicit Git for Windows locations, tests/deliver_test.py and tests/migration_test.py use the shared selector, and the WSL launcher is not used on Windows.
+- Verification before / after: run 51815744709 failed on windows-latest at the Bash entry-point assertion; targeted Linux delivery and migration tests passed after the shared selector was added.
+- Risks and blockers: native Windows cannot be reproduced from this Linux environment; hosted Windows CI is still required to verify Git for Windows candidate paths.
+- Next action: review the patch, run the full offline suite, commit and publish only with explicit approval, then rerun hosted CI.

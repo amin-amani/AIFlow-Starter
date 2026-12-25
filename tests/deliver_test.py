@@ -2,13 +2,14 @@
 import hashlib
 import json
 import os
-import shutil
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import subprocess as sp
 import sys
 import tempfile
 import zipfile
+
+from bash_test_helper import find_bash
 
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp) / 'project space-é'
@@ -109,30 +110,7 @@ with tempfile.TemporaryDirectory() as tmp:
         print('3 POSIX state alias and link regression cases passed')
     assert record(cli('deliver'))['stage'] == 'parsing'
     assert 'EOF' in record(cli('deliver', package))['cause']
-    bash = None
-    candidates = []
-    if os.name == 'nt':
-        git = shutil.which('git')
-        if git:
-            git_root = Path(git).resolve().parent.parent
-            candidates.append(git_root / 'bin/bash.exe')
-        for name in ('ProgramFiles', 'ProgramW6432'):
-            directory = os.environ.get(name)
-            if directory:
-                candidates.append(Path(directory) / 'Git/bin/bash.exe')
-    candidates.append(Path(shutil.which('bash')) if shutil.which('bash') else None)
-    for candidate in candidates:
-        if candidate is None:
-            continue
-        candidate = str(candidate)
-        try:
-            probe = sp.run([candidate, '--noprofile', '--norc', '-c', 'exit 0'],
-                           capture_output=True)
-        except OSError:
-            continue
-        if probe.returncode == 0:
-            bash = candidate
-            break
+    bash = find_bash()
     if bash:
         wrapper = [bash, str(root / 'AIFlow/bin/deliver'), str(package)]
         result = sp.run(wrapper, cwd=Path(tmp), env=env, input=b'no\n', capture_output=True)

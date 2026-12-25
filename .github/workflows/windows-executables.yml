@@ -1,0 +1,47 @@
+name: Windows executables
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Freeze CLI and installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m pip install 'pyinstaller==6.17.0'
+          $build = Join-Path $env:RUNNER_TEMP 'aiflow-build'
+          New-Item -ItemType Directory -Path "$build/payload" | Out-Null
+          Copy-Item AIFlow -Destination "$build/payload/AIFlow" -Recurse
+          Copy-Item AGENTS.md,commit_template.txt -Destination "$build/payload"
+          Copy-Item AIFlow/bin/aiflow "$build/entry.py"
+          python -m PyInstaller --onefile --name aiflow --paths AIFlow/bin --distpath "$build/dist" --workpath "$build/work" --specpath "$build" "$build/entry.py"
+          Copy-Item "$build/dist/aiflow.exe" "$build/payload/AIFlow/bin/"
+          python -m PyInstaller --onefile --name aiflow-install --distpath "$build/dist" --workpath "$build/work" --specpath "$build" --add-data "$build/payload/AIFlow:AIFlow" --add-data "$build/payload/AGENTS.md:." --add-data "$build/payload/commit_template.txt:." install.py
+          $project = Join-Path $build 'project space-é'
+          New-Item -ItemType Directory $project | Out-Null
+          git init --initial-branch=main $project
+          & "$build/dist/aiflow-install.exe" $project
+          $cli = Join-Path $project 'AIFlow/bin/aiflow.exe'
+          & $cli --help
+          & $cli version
+          & $cli status
+          New-Item -ItemType Directory "$build/artifact" | Out-Null
+          Copy-Item "$build/dist/aiflow-install.exe","$build/dist/aiflow.exe" "$build/artifact/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aiflow-windows-x64
+          path: ${{ runner.temp }}/aiflow-build/artifact/*.exe
+          if-no-files-found: error

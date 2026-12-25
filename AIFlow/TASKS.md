@@ -108,9 +108,9 @@ Append entries from templates/task.md below. Start with T-001.
 ## T-017 — Windows Bash CI
 
 - Status: Review
-- Base branch / SHA: main / `2c02e99f16da939171d6e092f59a2afb8f9c7c8a`
+- Base branch / SHA: main / `14f6f94986bb333f5ad42e547f5a352aed7815b9`
 - Actual checkout branch: bugfix/t-017-windows-bash-ci
 - Recommended branch (proposal only): bugfix/t-017-windows-bash-ci
 - Scope: make the guided delivery Bash entry-point integration test use a working Bash implementation on Windows instead of the WSL launcher.
 - Acceptance criteria: Windows CI reaches and passes the Bash entry-point scenario; Ubuntu and macOS CI remain green.
-- Evidence / blockers: run 51815744709 failed because PATH resolved `bash` to WSL; native Windows verification is not available outside hosted CI.
+- Evidence / blockers: run 51815744709 failed because PATH resolved `bash` to WSL. Linux delivery and migration Bash scenarios pass with a shared Git for Windows/POSIX Bash selector; native Windows and hosted CI verification remain pending.

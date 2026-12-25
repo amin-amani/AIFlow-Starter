@@ -2,6 +2,11 @@
 # Portable shell entry point; all checks and confirmation live in the Python CLI.
 set -euo pipefail
 entry=${BASH_SOURCE[0]}
+# Git Bash can preserve a native Windows path in BASH_SOURCE when
+# launched by Python or PowerShell. Normalize before finding the sibling CLI.
+case "$OSTYPE" in
+    msys*|cygwin*) entry=${entry//\\//} ;;
+esac
 case "$entry" in
     */*) cli=${entry%/*}/aiflow ;;
     *) cli=./aiflow ;;

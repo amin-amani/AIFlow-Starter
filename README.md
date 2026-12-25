@@ -15,6 +15,12 @@ For a new repository, use this directory as the root. For an existing repository
 
 Fill in AIFlow/PROJECT.md. Review with `git status --short` and inspect new files before staging. Publish the reviewed files yourself for other agents to see. See [usage](AIFlow/README.md).
 
+### Windows x64 without Python
+
+Download the `aiflow-windows-x64` artifact from a successful **Windows executables** Actions run and extract it. From PowerShell, run `./aiflow-install.exe C:/path/to/repo` for a fresh installation. From the project, run `./AIFlow/bin/aiflow.exe status` or `./AIFlow/bin/aiflow.exe preflight ../T-001.zip`. Git for Windows must be on `PATH`; neither Python nor Git Bash is needed for the EXE commands.
+
+For an existing installation matching the same Starter revision, copy `aiflow.exe` into `AIFlow/bin/` after reviewing the change. The Bash updater does not update the EXE: update the existing tool files through the normal migration process and replace the EXE with a matching build. Do not run the installer over an existing `AIFlow/` directory.
+
 ## Publish a reviewed ZIP (optional)
 
 On the clean matching base branch, `python3 AIFlow/bin/aiflow deliver ../T-001.zip` checks the ZIP and asks before creating, committing and publishing a new branch to `origin`. See [requirements and recovery](AIFlow/README.md#guided-delivery-optional). Use `preflight` for strict read-only checking; `validate` supports legacy ZIPs.
