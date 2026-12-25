@@ -1,5 +1,14 @@
 # Tasks
 
+## T-019 — Strengthen Git and delivery guidance
+
+- Status: Review
+- Base: `main` at `81f68ddcf46f5d4d8f46720a5dda6140fb17413d`.
+- Actual checkout: `main` in an isolated clone.
+- Recommended branch: `docs/t-019-git-and-delivery-policy` (proposal only).
+- Scope: protect published history, clarify before/after checks, and update authoritative docs in the same patch.
+- Acceptance: documentation only; the delivery ZIP passes strict preflight on the pinned base.
+
 States: Backlog → In progress → Review → Done. Use Blocked when waiting on a dependency.
 
 Append entries from templates/task.md below. Start with T-001.
