@@ -5,6 +5,8 @@ import shutil
 import subprocess as sp
 import sys
 import tempfile
+
+from bash_test_helper import find_bash
 import zipfile
 
 starter = Path(__file__).resolve().parents[1]
@@ -45,7 +47,8 @@ with tempfile.TemporaryDirectory() as tmp:
     finally:
         shutil.rmtree(path.parent)
 
-    if shutil.which('bash'):
+    bash = find_bash()
+    if bash:
         source = top / 'starter'
         (source / 'AIFlow').mkdir(parents=True)
         shutil.copytree(starter / 'AIFlow/bin', source / 'AIFlow/bin', ignore=shutil.ignore_patterns('__pycache__'))
@@ -53,7 +56,7 @@ with tempfile.TemporaryDirectory() as tmp:
         git('init', '-qb', 'main', cwd=source)
         commit(source)
         agents.write_bytes(original)
-        command = ['bash', 'AIFlow/bin/update-aiflow.sh']
+        command = [bash, 'AIFlow/bin/update-aiflow.sh']
         # Only the local file protocol is enabled; no fallback to GitHub.
         env = dict(os.environ, GIT_ALLOW_PROTOCOL='file', GIT_CONFIG_COUNT='1',
                    GIT_CONFIG_KEY_0=f'url.{source.as_uri()}.insteadOf',
