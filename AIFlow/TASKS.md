@@ -94,4 +94,13 @@ Append entries from templates/task.md below. Start with T-001.
 - Recommended branch (proposal only): feature/t-015-guided-delivery
 - Scope: optional CLI, documentation, offline tests and CI invocation.
 - Acceptance criteria: check clean matching base and package; require confirmation before creating, applying, committing and pushing a new task branch. No project tests, PR or merge in the command. Preserve read-only validation.
-- Evidence / blockers: see HANDOFF.md and REPORT.md.
+- Evidence: merged into main via PR #7 at `80ae8f7bcd36da9b926f36eb4d1bd19a671e35a9`; feature branch no longer present on origin.
+
+## T-016 — Delivery diagnostics and canonical ZIP handoff
+
+- Status: Review
+- Base branch / SHA: main / `80ae8f7bcd36da9b926f36eb4d1bd19a671e35a9`.
+- Actual checkout branch: main in a disposable clone.
+- Recommended branch (proposal only): feature/t-016-delivery-diagnostics.
+- Scope: strict offline preflight, Bash delivery entry point adapted from MicroMosaic, legacy validation compatibility, ZIP-only handoff, guided delivery diagnostics, policy migration preview, and regression tests.
+- Evidence / blockers: see delivery REPORT.md for test counts and the read-only MicroMosaic reproduction. Hosted CI and native Windows are unverified; MicroMosaic migration is separate.

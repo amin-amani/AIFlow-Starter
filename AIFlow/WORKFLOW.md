@@ -17,15 +17,13 @@ Report the result without editing files or starting unapproved work. If the merg
 
 ## Task branches
 
-Follow project rules first (see `PROJECT.md`). For Git work, propose a branch when scoping the task. Default: `<type>/<task-id>-<short-description>`, e.g. `feature/t-013-branch-conventions` or `docs/mm-005-user-guide`. Use a lowercase ASCII type starting with a letter, the exact configured ID in lowercase and hyphen-separated lowercase words or digits. Keep the ID's leading zeros. Never create or switch branches in the owner's checkout without permission or while dirty.
+The canonical contract is implemented by `AIFlow/bin/contract.py`. Run `python3 AIFlow/bin/aiflow suggest T-016 feature delivery-diagnostics main` for a deterministic, offline example: `feature/t-016-delivery-diagnostics`. Use the configured uppercase prefix and at least the configured number of ASCII digits. Keep leading zeros and the exact ID across ledger, handoff and manifest. A phase is title/slug prose, never part of the ID. Branch types match `[a-z][a-z0-9]*`; the slug uses lowercase ASCII words/digits separated by single hyphens. Branches must be ref-safe, at most 255 characters and distinct from the base. A proposal is not an existing branch; the command neither checks out nor creates one.
 
-Record the verified base branch and SHA, actual checkout branch (or detached HEAD) and recommendation separately in the task and handoff. Recheck on resume. A suggestion is not an existing branch. For non-Git projects mark branch details not applicable.
-
-In ZIP manifests, include `base_branch` when known (short Git name, not `HEAD`, `refs/...` or a leading dash) and `recommended_branch` for a distinct default-format suggestion. Each is optional, printable and at most 255 characters. If local naming differs, document it in the report instead of supplying an incompatible field. Preflight checks syntax and task identity, not ref existence, checkout equality or ancestry. It never changes branches. Legacy ZIPs need neither field.
+Record the verified base branch and full SHA, actual checkout branch (or detached HEAD), and recommendation separately. Strict ZIPs require all three manifest fields `base_branch`, `base_commit`, `recommended_branch`; `validate` remains available for legacy packages. Use exactly one `## T-016 — Title` ledger heading with `Status: Review` or `Status: Blocked`; place annotations on separate lines and use level-three headings for phases. In the handoff put `Task: T-016` and matching `Status: Review` (or `Blocked`) on separate lines.
 
 ## Work
 
-Use an existing task or allocate the next T-001 style ID in TASKS.md using templates/task.md. Record acceptance criteria, scope and status. Run relevant baseline checks where possible. Keep changes minimal. Run the same checks afterwards plus targeted checks and `git diff --check`. Never report a skipped check as passed. Do not run untrusted scripts or destructive commands. Keep secrets and personal information out of memory.
+Use an existing task or allocate the next configured numeric ID in TASKS.md using templates/task.md. Record acceptance criteria, scope and status. Run relevant baseline checks where possible. Keep changes minimal. Run the same checks afterwards plus targeted checks and `git diff --check`. Never report a skipped check as passed. Do not run untrusted scripts or destructive commands. Keep secrets and personal information out of memory.
 
 ## Deliver
 
@@ -33,7 +31,7 @@ The agent performing the task owns the handoff, even without an explicit `handof
 
 Record actual before/after results, skipped checks, limitations and the next step. Never predict a commit, merge or CI result. Provide a proposed message using the owner's template.
 
-In an isolated checkout with a clean starting commit, use `git diff --binary HEAD -- <task paths>` for tracked files. Include new files via `git diff --no-index --binary -- /dev/null <relative-path>` (exit 1 means differences). Combine only task changes; include memory updates. Verify with `git apply --check` in a separate clean checkout at the same base. For an unborn branch use new-file diffs. Never change the owner's index to prepare delivery. If patch generation is unavailable, say so and provide exact edits. Do not include Git history unless explicitly requested.
+In an isolated checkout with a clean starting commit, use `git diff --binary HEAD -- <task paths>` for tracked files. Include new files via `git diff --no-index --binary -- /dev/null <relative-path>` (exit 1 means differences). Combine only task changes; include memory updates. Verify the final ZIP using `python3 AIFlow/bin/aiflow preflight /outside/T-016.zip` and `git apply --check` in a separate clean checkout at the pinned base. For an unborn branch use new-file diffs. Never change the owner's index to prepare delivery. If patch generation is unavailable, say so and provide exact edits. Return one ZIP with exactly `changes.patch`, `REPORT.md`, `COMMIT_MESSAGE.txt`, `manifest.json` at its root. Never include Git history, a repository snapshot, private data, logs or extra attachments in agent delivery. An explicit owner backup/import is a separate workflow, not a delivery or context export.
 
 ## Owner
 

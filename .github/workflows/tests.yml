@@ -70,3 +70,6 @@ jobs:
 
       - name: Test release checks offline
         run: python tests/update_check_test.py
+
+      - name: Check ZIP-only installation and migration
+        run: python tests/migration_test.py

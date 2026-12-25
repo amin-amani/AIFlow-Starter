@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Portable shell entry point; all checks and confirmation live in the Python CLI.
+set -euo pipefail
+entry=${BASH_SOURCE[0]}
+case "$entry" in
+    */*) cli=${entry%/*}/aiflow ;;
+    *) cli=./aiflow ;;
+esac
+if command -v python3 >/dev/null 2>&1; then
+    exec python3 "$cli" deliver "$@"
+fi
+if command -v python >/dev/null 2>&1; then
+    exec python "$cli" deliver "$@"
+fi
+if command -v py >/dev/null 2>&1; then
+    exec py -3 "$cli" deliver "$@"
+fi
+printf '%s\n' 'FAIL: Python 3 is required; install it or put it on PATH. No delivery attempted.' >&2
+exit 127

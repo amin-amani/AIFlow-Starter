@@ -4,31 +4,12 @@ import argparse
 import re
 import stat
 import sys
+import zlib
+import difflib
 import subprocess as sp
 from pathlib import Path
 from tempfile import mkdtemp
-from zipfile import ZipFile, ZIP_DEFLATED
-
-root = Path(__file__).resolve().parents[2]
-p = argparse.ArgumentParser(description=__doc__)
-p.add_argument('command', choices=['version','check-update','status','context','export','verify','check-patch','validate','deliver'])
-p.add_argument('--full', action='store_true', help='Sensitive: include all Git refs and tracked edits')
-p.add_argument('check', nargs='*', help='verification command after --')
-a = p.parse_args()
-if a.full and a.command != 'export': p.error('--full requires export')
-sys.dont_write_bytecode = True
-if a.command == 'deliver':
-    if len(a.check) != 1: p.error('Supply one reviewed ZIP path')
-    from delivery import deliver
-    deliver(root, Path(a.check[0]))
-    raise SystemExit(0)
-if a.command in ('check-patch', 'validate'):
-    if len(a.check) != 1: p.error('Supply one patch or ZIP path')
-    from delivery import validate
-    validate(root, Path(a.check[0]), a.command == 'validate')
-    raise SystemExit(0)
-if a.check and a.command != 'verify': p.error('unexpected arguments')
-
+from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 
 def installed_version():
     path = root / 'AIFlow' / 'bin' / 'VERSION'
@@ -46,6 +27,88 @@ def installed_version():
         raise ValueError('Invalid VERSION')
     return raw.decode('ascii').rstrip()
 
+
+root = Path(__file__).resolve().parents[2]
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument('command', choices=['version','check-update','status','context','export','verify','check-patch','validate','deliver','preflight','suggest','migration-preview'])
+p.add_argument('--full', action='store_true', help='Retired; never exports Git history')
+p.add_argument('check', nargs='*', help='ZIP path, suggest TASK TYPE SLUG BASE, or verification command after --')
+sys.dont_write_bytecode = True
+managed = ('deliver', 'validate', 'check-patch', 'preflight')
+# The first non-option is the command, including with the retired --full flag.
+command = next((arg for arg in sys.argv[1:] if not arg.startswith('-')), None)
+if command in managed and not any(arg in ('-h', '--help') for arg in sys.argv[1:]):
+    from diagnostics import DiagnosticError, Run
+    from contract import ContractError, require
+    from delivery import deliver, validate
+    try:
+        version = installed_version()
+    except (OSError, ValueError):
+        version = 'unknown'
+    try:
+        run = Run(root, command, version)
+    except (DiagnosticError, OSError, RuntimeError):
+        raise SystemExit('FAIL: private diagnostics unavailable; no delivery attempted. Check user state permissions.') from None
+    code, cause = 0, 'Completed'
+    try:
+        a = p.parse_args()
+        require(not a.full and len(a.check) == 1, 'Supply exactly one package path without --full')
+        if command == 'deliver':
+            deliver(root, Path(a.check[0]), run.step)
+        else:
+            validate(root, Path(a.check[0]), command, run.step)
+    except SystemExit as exc:
+        code, cause = exc.code or 0, 'Use the documented CLI syntax'
+    except KeyboardInterrupt:
+        code, cause = 130, 'Interrupted; inspect checkout and refs before retrying'
+    except EOFError:
+        code, cause = 1, 'No confirmation received (EOF); rerun interactively after review'
+    except ContractError as exc:
+        code, cause = 1, str(exc)
+    except sp.CalledProcessError:
+        code, cause = 1, {
+            'validation': 'Git rejected the patch; check applicability, whitespace and file modes at the pinned base',
+            'git-remote': 'Cannot verify origin refs; check connectivity, authentication and origin configuration',
+            'commit': 'Git commit failed; inspect hooks, identity and staged changes',
+            'push': 'Git push failed; verify credentials and remote branch state before any retry',
+        }.get(run.stage, 'Git failed; check the recorded stage and repository state')
+    except DiagnosticError:
+        code, cause = 1, 'Cannot persist diagnostics; check state directory permissions and free space'
+    except (OSError, ValueError, RuntimeError, BadZipFile, zlib.error, NotImplementedError):
+        code, cause = 1, {
+            'archive': 'Cannot read package; use a readable standard ZIP and valid UTF-8 manifest/text',
+            'config': 'Check AIFlow/config.json format, permissions and project settings',
+        }.get(run.stage, 'Cannot complete stage; check local permissions and repository state')
+    finally:
+        try:
+            run.finish(code, cause)
+        except (OSError, DiagnosticError):
+            print('FAIL: diagnostics write failed; inspect checkout and refs before retrying.', file=sys.stderr)
+            code = code or 1
+    if code:
+        print(f'FAIL: {run.stage}: {cause}', file=sys.stderr)
+    raise SystemExit(code)
+
+a = p.parse_args()
+if a.full:
+    p.error('--full is retired; use an authorized clone at a pinned SHA; no history export')
+if a.command == 'suggest':
+    from contract import Contract
+    from delivery import task_settings
+    if len(a.check) != 4:
+        p.error('Usage: suggest TASK TYPE SLUG BASE')
+    task, kind, slug, base = a.check
+    try:
+        contract = Contract(*task_settings(root))
+        contract.task(task)
+        name = f'{kind}/{task.lower()}-{slug}'
+        contract.branches(dict(base_branch=base, recommended_branch=name), task)
+    except (ValueError, OSError, RuntimeError) as exc:
+        p.error(str(exc))
+    print(contract.instructions(), 'Proposed (not created): ' + name, sep='')
+    raise SystemExit(0)
+if a.check and a.command != 'verify':
+    p.error('unexpected arguments')
 
 if a.command == 'check-update':
     try:
@@ -86,16 +149,49 @@ for name in files:
 if a.command == 'verify':
     if not a.check: p.error('Supply a trusted command: verify -- <program> [args]')
     raise SystemExit(sp.run(a.check, cwd=root).returncode)
-head = git('rev-parse','--short','HEAD') if git('rev-parse','--revs-only','HEAD') else 'unborn'
+head = git('rev-parse','HEAD') if git('rev-parse','--revs-only','HEAD') else 'unborn'
 status = 'Base: '+head+'\n'+git('status','-sb')
 if a.command == 'status':
     print(status, docs['AIFlow/HANDOFF.md'], sep='\n')
     raise SystemExit()
-if a.full and head == 'unborn': p.error('Full export needs a commit')
-out = Path(mkdtemp(prefix='aiflow-'))
+from contract import Contract
+from delivery import task_settings
+
+# Flag known active legacy instructions, not historical ledger/handoff evidence.
+legacy = re.compile(r'git bundle (?:create|--all)|AGENTS\.md bundle policy|(?:verify and clone|adds a verified Git bundle)|(?:give|provide|hand over|attach).{0,60}(?:bundle)', re.I)
+policy = [*docs, 'AIFlow/README.md', 'README.md', 'CLAUDE.md',
+          'AIFlow/templates/handoff.md', 'AIFlow/templates/task.md']
+skip = {'AIFlow/TASKS.md', 'AIFlow/HANDOFF.md'}
+conflicts = False
+for name in policy:
+    path = root / name
+    if name in skip or not path.is_file() or path.resolve() != path:
+        continue
+    old = path.read_text(encoding='utf-8').splitlines(keepends=True)
+    # Replace by an HTML review marker line-by-line; no files are edited.
+    new = [('<!-- Review legacy history instruction; routine agent delivery is ZIP-only. -->\n'
+            if legacy.search(line) else line) for line in old]
+    if old != new:
+        conflicts = True
+        if a.command == 'migration-preview':
+            print(''.join(difflib.unified_diff(old, new, 'a/' + name, 'b/' + name)), end='')
+        else:
+            print('Possible legacy bundle instruction in ' + name, file=sys.stderr)
+if a.command == 'migration-preview':
+    print('Preview only: review whole affected paragraphs; preserve custom rules and explicit owner backups.')
+    if not conflicts:
+        print('No known legacy signatures found; still inspect project-specific instructions.')
+    raise SystemExit(0)
+if conflicts:
+    p.error('Review legacy policy with migration-preview before exporting agent context')
+try:
+    instructions = Contract(*task_settings(root)).instructions()
+except (ValueError, OSError, RuntimeError):
+    p.error('Invalid AIFlow/config.json; review task_prefix and task_digits')
+out = Path(mkdtemp(prefix='aiflow-')).resolve()
 if root in out.parents: p.error('Set TMPDIR outside the project')
 doc = out / 'AI_CONTEXT.md'
-doc.write_text('# Repository context\n\n```\n'+status+'\n```\n'+''.join(
+doc.write_text('# Repository context\n\n## Delivery contract\n\n'+instructions+'\n```\n'+status+'\n```\n'+''.join(
     '\n---\n## '+name+'\n\n'+text+'\n' for name,text in docs.items()), encoding='utf-8')
 if a.command == 'context':
     print(doc)
@@ -104,13 +200,5 @@ archive = out / 'context.zip'
 with ZipFile(archive,'w',ZIP_DEFLATED) as z:
     z.write(doc,doc.name)
     for name,text in docs.items(): z.writestr(name,text)
-    if a.full:
-        bundle = out / 'repository.bundle'
-        git('bundle','create',str(bundle),'--all')
-        git('bundle','verify',str(bundle))
-        z.write(bundle,bundle.name)
-        patch = sp.check_output(['git','diff','--no-ext-diff','--no-textconv','--binary','HEAD'],cwd=root)
-        if patch: z.writestr('pending.patch',patch)
-        bundle.unlink()
 print('Review before sharing. No upload performed.')
 print(archive)

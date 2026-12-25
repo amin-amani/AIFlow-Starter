@@ -1,10 +1,11 @@
-# Handoff — T-015
+# Handoff — T-016
 
-- Base branch / SHA: main at c162012e10e58304ed20494a03ad3f66802e6160.
-- Actual checkout branch: main (isolated clone).
-- Recommended branch (proposal only): feature/t-015-guided-delivery.
-- Status and unpublished changes: Review. T-014 merged into main via PR #6 at c162012. No changes published to the owner repository.
-- Files and decisions: aiflow and delivery.py implement optional guided ZIP publication. Updated READMEs, workflow, ledger, offline integration test and CI. No changes to existing installation policy. Start on the exact base; no automatic pull or merge.
-- Verification before / after: 67 existing offline checks passed before and after. Eight new guided delivery checks passed using a temporary installed project and bare local remote. No hosted CI run for T-015.
-- Risks and blockers: review protected tooling and CI. Only use trusted packages. A failure may leave a local branch, index or commit. Check status before retrying.
-- Next action: manually review and apply T-015, then check project CI before merging. Use deliver for subsequent tasks.
+- Task: T-016
+- Status: Review
+- Base branch / SHA: main / `80ae8f7bcd36da9b926f36eb4d1bd19a671e35a9` (verified origin/main).
+- Actual checkout branch: main in a disposable implementation clone; independent clean validation checkout.
+- Recommended branch (proposal only): feature/t-016-delivery-diagnostics.
+- Unpublished changes: canonical task/branch contract, strict ZIP preflight, shared Bash/Python delivery entry points and publication gate, private diagnostics, ZIP-only policy and migration preview, offline regression tests.
+- Verification: see the Persian REPORT.md in the delivery ZIP for tested counts, clean-base checks and the independent MicroMosaic rollout plan.
+- Risks and blockers: native Windows and hosted CI not run. Existing installations and forks need separate reviewed migration; no automatic Markdown replacements.
+- Next action: review and test the ZIP at the pinned base; no hosted commit, push, PR or merge was performed.

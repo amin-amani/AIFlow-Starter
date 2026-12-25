@@ -23,5 +23,5 @@ for name in ('AGENTS.md', 'commit_template.txt'):
         with (root / name).open('xb') as dest:
             dest.write((src / name).read_bytes())
     except FileExistsError:
-        print('Skipped existing', name, '— review and merge manually.')
+        print('Skipped existing', name, '— review and merge manually; check migration-preview before export.')
 print('Installed:', flow, '— configure PROJECT.md and review before staging.')

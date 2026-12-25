@@ -9,4 +9,4 @@ This repository is the persistent memory of the project. Initialize context from
 
 Use the repository URL when accessible. Respect project-specific rules and existing work. Never upload secrets, change branches in a dirty checkout, or commit, push or merge without explicit authorization.
 
-For changes, update task status and handoff, report actual verification results, and deliver a reviewable Git patch and proposed commit message using commit_template.txt. Follow AIFlow/WORKFLOW.md for exceptions.
+For changes, use the canonical [task and branch contract](AIFlow/WORKFLOW.md#task-branches). Run `python3 AIFlow/bin/aiflow suggest TASK TYPE SLUG BASE` for the configured form. Return only the standard four-file delivery ZIP, never history or extra attachments. Update the ledger and handoff, report actual checks, and preflight the final ZIP in a separate clean checkout at the pinned SHA before calling it ready. If access is missing, ask for access to an authorized clone and the full base SHA, not history archives.

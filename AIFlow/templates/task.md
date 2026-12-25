@@ -1,6 +1,6 @@
-## T-NNN — Title
+## <configured numeric ID> — Title (optional phase in prose)
 
-- Status:
+- Status: <Review or Blocked for delivery; put explanations below>
 - Base branch / SHA:
 - Actual checkout branch:
 - Recommended branch (proposal only):

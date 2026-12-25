@@ -17,21 +17,23 @@ Fill in AIFlow/PROJECT.md. Review with `git status --short` and inspect new file
 
 ## Publish a reviewed ZIP (optional)
 
-On the clean matching base branch, `python3 AIFlow/bin/aiflow deliver ../T-001.zip` checks the ZIP and asks before creating, committing and publishing a new branch to `origin`. See [requirements and recovery](AIFlow/README.md#guided-delivery-optional). Use `validate` for read-only preflight.
+On the clean matching base branch, `python3 AIFlow/bin/aiflow deliver ../T-001.zip` checks the ZIP and asks before creating, committing and publishing a new branch to `origin`. See [requirements and recovery](AIFlow/README.md#guided-delivery-optional). Use `preflight` for strict read-only checking; `validate` supports legacy ZIPs.
 
 ## Verify and update
 
 Run `python3 tests/delivery_test.py` in the Starter checkout. CI also checks the CLI and Bash syntax on Linux, Windows and macOS. On Windows use `py` if needed.
 
-In an installed project, `bash AIFlow/bin/update-aiflow.sh` fetches **current main**, not the tagged release. After confirmation it replaces only `aiflow` and `delivery.py` in `AIFlow/bin/`. Review committed customizations first; they can be overwritten. Inspect `git status` and `git diff` afterwards. The updater is experimental.
+In an installed project, `bash AIFlow/bin/update-aiflow.sh` fetches **current main**, not the tagged release. After confirmation it replaces the listed tool files in `AIFlow/bin/`, not project policy or memory. See [pinned migration](AIFlow/README.md#migrate-an-existing-or-pinned-install). Review committed customizations first; they can be overwritten. Inspect `git status` and `git diff` afterwards. The updater is experimental.
 
 ## Start a chat
 
 ```text
 Repository: <URL>
-Branch: <optional>
+Base branch and full SHA: <verified base>
 Read AGENTS.md and follow AIFlow. Task: <request and acceptance criteria>
-Return a Git patch and proposed commit message. Do not commit or push.
+Use the configured task ID and `suggest` for the proposed branch.
+Return only the standard four-file delivery ZIP after strict preflight at the clean pinned base.
+Do not create history archives, commit, push, or merge.
 ```
 
-Remote access depends on the agent. Unpublished edits are not available through a URL. For offline use provide a reviewed export instead.
+Remote access depends on the agent. Unpublished edits are not available through a URL. For offline context use a reviewed export; obtain source from an authorized clone at the pinned SHA.
