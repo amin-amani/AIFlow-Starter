@@ -23,11 +23,11 @@ Record the verified base branch and full SHA, actual checkout branch (or detache
 
 ## Work
 
-Use an existing task or allocate the next configured numeric ID in TASKS.md using templates/task.md. Record acceptance criteria, scope and status. Run relevant baseline checks where possible. Keep changes minimal. Run the same checks afterwards plus targeted checks and `git diff --check`. Never report a skipped check as passed. Do not run untrusted scripts or destructive commands. Keep secrets and personal information out of memory.
+Use an existing task or allocate the next configured numeric ID in TASKS.md using templates/task.md. Record acceptance criteria, scope and status. Run relevant baseline checks where possible. Keep changes minimal. Run the same checks afterwards plus targeted checks and `git diff --check`. For bug fixes and behavior changes, run the same targeted reproduction or verification on the pinned base and the changed tree when feasible. Record the command and both observed results in `REPORT.md`; if either run is infeasible, record why and what was checked instead. For documentation-only changes, use relevant documentation checks; a full test suite is not required unless project policy requires it. Never report a skipped check as passed. Do not run untrusted scripts or destructive commands. Keep secrets and personal information out of memory.
 
 ## Deliver
 
-The agent performing the task owns the handoff, even without an explicit `handoff` request. Set the current task to Review or Blocked in `TASKS.md`, preserve unresolved items and replace `HANDOFF.md` using `templates/handoff.md`. Include both memory updates and any affected project documentation in the same patch as the task changes. A delivery missing required updates is incomplete.
+The agent performing the task owns the handoff, even without an explicit `handoff` request. Set the current task to Review or Blocked in `TASKS.md`, preserve unresolved items and replace `HANDOFF.md` using `templates/handoff.md`. Include both memory updates and any affected project documentation in the same patch as the task changes. When CLI behavior, installation, delivery, or a documented technical decision changes, update its authoritative documentation in that patch. Link to the authoritative source from other documents rather than duplicating the rule. A delivery missing required updates is incomplete.
 
 Record actual before/after results, skipped checks, limitations and the next step. Never predict a commit, merge or CI result. Provide a proposed message using the owner's template.
 

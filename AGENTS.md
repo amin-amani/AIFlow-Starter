@@ -9,4 +9,8 @@ This repository is the persistent memory of the project. Initialize context from
 
 Use the repository URL when accessible. Respect project-specific rules and existing work. Never upload secrets, change branches in a dirty checkout, or commit, push or merge without explicit authorization.
 
+### Protect Git history
+
+Never rewrite published history to fix a mistake. Use a follow-up commit or `git revert` with the owner's authorization. Force-pushes, branch or tag deletions, and tag moves require separate, explicit authorization for the exact operation and ref. Authorization to commit, push, or merge does not authorize these operations. This does not prohibit an authorized rewrite of unpublished work that you own.
+
 For changes, use the canonical [task and branch contract](AIFlow/WORKFLOW.md#task-branches). Run `python3 AIFlow/bin/aiflow suggest TASK TYPE SLUG BASE` for the configured form. Return only the standard four-file delivery ZIP, never history or extra attachments. Update the ledger and handoff, report actual checks, and preflight the final ZIP in a separate clean checkout at the pinned SHA before calling it ready. If access is missing, ask for access to an authorized clone and the full base SHA, not history archives.
