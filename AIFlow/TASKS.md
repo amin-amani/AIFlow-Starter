@@ -104,3 +104,13 @@ Append entries from templates/task.md below. Start with T-001.
 - Recommended branch (proposal only): feature/t-016-delivery-diagnostics.
 - Scope: strict offline preflight, Bash delivery entry point adapted from MicroMosaic, legacy validation compatibility, ZIP-only handoff, guided delivery diagnostics, policy migration preview, and regression tests.
 - Evidence / blockers: see delivery REPORT.md for test counts and the read-only MicroMosaic reproduction. Hosted CI and native Windows are unverified; MicroMosaic migration is separate.
+
+## T-017 — Windows Bash CI
+
+- Status: Review
+- Base branch / SHA: main / `2c02e99f16da939171d6e092f59a2afb8f9c7c8a`
+- Actual checkout branch: bugfix/t-017-windows-bash-ci
+- Recommended branch (proposal only): bugfix/t-017-windows-bash-ci
+- Scope: make the guided delivery Bash entry-point integration test use a working Bash implementation on Windows instead of the WSL launcher.
+- Acceptance criteria: Windows CI reaches and passes the Bash entry-point scenario; Ubuntu and macOS CI remain green.
+- Evidence / blockers: run 51815744709 failed because PATH resolved `bash` to WSL; native Windows verification is not available outside hosted CI.
