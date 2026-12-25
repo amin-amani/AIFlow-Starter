@@ -28,7 +28,10 @@ def installed_version():
     return raw.decode('ascii').rstrip()
 
 
-root = Path(__file__).resolve().parents[2]
+# A frozen CLI lives in the installed AIFlow/bin directory. Its __file__
+# points into PyInstaller's extraction directory, not the checkout.
+entrypoint = Path(sys.executable if getattr(sys, 'frozen', False) else __file__)
+root = entrypoint.resolve().parents[2]
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('command', choices=['version','check-update','status','context','export','verify','check-patch','validate','deliver','preflight','suggest','migration-preview'])
 p.add_argument('--full', action='store_true', help='Retired; never exports Git history')

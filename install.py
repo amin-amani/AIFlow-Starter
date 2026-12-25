@@ -2,13 +2,16 @@
 """Install into an existing directory, never overwrite existing entries."""
 import argparse
 import shutil
+import sys
 from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('destination', type=Path)
 root = parser.parse_args().destination.resolve()
-src = Path(__file__).resolve().parent
-if not root.is_dir() or src in root.parents:
+# Frozen installers read the Starter payload bundled at build time.
+frozen = getattr(sys, 'frozen', False)
+src = Path(sys._MEIPASS if frozen else Path(__file__).parent).resolve()
+if not root.is_dir() or src == root or src in root.parents:
     parser.error('Choose an existing directory outside the starter.')
 flow = root / 'AIFlow'
 if flow.exists() or flow.is_symlink():
